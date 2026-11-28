@@ -2191,6 +2191,8 @@ type JobView struct {
 	// only to link the graph, so the emitted `needs:` mirrors the authored DAG. A
 	// native-grouping lowering (Tekton, m6e) filters these out. Selects steps/gate.
 	IsGate bool `json:"gate,omitempty"`
+	// Merged marks a gate whose node's tools all run in another node's fused job.
+	Merged bool `json:"-"`
 	// Events is this job's vendor-NEUTRAL trigger predicate (the union of the owning
 	// nodes' `when` tokens, see ci.Node.When), sorted+deduped. Empty => the job runs
 	// on every event the workflow fires for (today's behaviour). Carried in the model
@@ -3357,6 +3359,51 @@ func nameFusedAfterSource(jobs []JobView, fusedOrder map[string][]string, toolNo
 	return jobs
 }
 
+// mergedOwners maps each node whose every tool runs in another node's fused job to that host node.
+func mergedOwners(views []resolve.NodeView, toolNode map[string]string, absorbed map[string]bool, fusedOrder map[string][]string) map[string]string {
+	owns := map[string]bool{}
+	for _, nv := range views {
+		for _, t := range nv.Tools {
+			if toolNode[t] == nv.Name && !absorbed[t] {
+				owns[nv.Name] = true
+			}
+		}
+	}
+	out := map[string]string{}
+	for sink, order := range fusedOrder {
+		for _, m := range order {
+			if o := toolNode[m]; o != toolNode[sink] && !owns[o] {
+				out[o] = toolNode[sink]
+			}
+		}
+	}
+	return out
+}
+
+// fusedHostNeeds unions into a host's own edges those of every node merged into it, minus the merged nodes.
+func fusedHostNeeds(nv resolve.NodeView, own []string, mergedInto map[string]string, views []resolve.NodeView) []string {
+	merged := map[string]bool{}
+	union := append([]string(nil), own...)
+	for _, v := range views {
+		if mergedInto[v.Name] == nv.Name {
+			merged[v.Name] = true
+			union = append(union, v.NodeDeps...)
+		}
+	}
+	if len(merged) == 0 {
+		return own
+	}
+	out := make([]string, 0, len(union))
+	for _, n := range union {
+		if n != nv.Name && !merged[n] && !contains(out, n) {
+			out = append(out, n)
+		}
+	}
+	sort.Strings(out)
+	genlog.Debug("fuse: host takes the edges of the nodes it absorbed", "host", nv.Name, "absorbed", sortedKeysOf(merged), "needs", out)
+	return out
+}
+
 // firstMembers maps each fuse sink to its first ordered member.
 func firstMembers(fusedOrder map[string][]string) map[string]string {
 	out := make(map[string]string, len(fusedOrder))
@@ -3418,9 +3465,7 @@ func Build(rm *resolve.Model, st *ci.Subtree, b *ci.Build) Model {
 	// stateful runtime — a compose stack — cannot span jobs on an ephemeral runner).
 	// In the node model this MERGES the spanned nodes: the fuse SINK's owning node hosts
 	// every member as a step; the other owning nodes lose their work and render as echo
-	// gates. The fuse chain mirrors the node chain (members are needs-adjacent ⇒ their
-	// nodes are node-dep-adjacent), so the host (most-downstream node) already depends —
-	// via node-deps — on the absorbed nodes; no deferred back-edge is needed.
+	// gates that need the host, and the host takes their node edges (mergedOwners, fusedHostNeeds).
 	absorbed, _, fusedOrder := fuseGroups(rm, st)
 	// Goal-scoped build-arg override set: non-empty only when this file's single goal
 	// declares `dispatch:{build-args:true}`, so a container-build arg lowers to prefer the
@@ -3513,8 +3558,7 @@ func Build(rm *resolve.Model, st *ci.Subtree, b *ci.Build) Model {
 
 	// One JobView per reachable node. Member tools render as ordered Steps; a node with
 	// none (a pure join, or one whose only tool was absorbed into another node's fused
-	// job) renders as an echo GATE. Needs are the authored node→node edges (NodeDeps) —
-	// the fuse merge needs no extra edge (see above).
+	// job) renders as an echo GATE. Needs are the authored node→node edges (NodeDeps), merged for a fused host.
 	// The single goal's `when` scopes the whole file: the trigger surface, and what a fused member is measured against.
 	var goalScope []string
 	if st.GoalsExplicit && len(st.Goals) == 1 {
@@ -3523,10 +3567,17 @@ func Build(rm *resolve.Model, st *ci.Subtree, b *ci.Build) Model {
 			goalScope = releaseTokens(goalScope)
 		}
 	}
+	mergedInto := mergedOwners(nodes.Views, toolNode, absorbed, fusedOrder)
 	jobs := make([]JobView, 0, len(nodes.Views))
 	for _, nv := range nodes.Views {
 		needs := append([]string(nil), nv.NodeDeps...)
 		sort.Strings(needs)
+		if host, ok := mergedInto[nv.Name]; ok {
+			// Its tools run in the host's job, so whatever waits on it waits on the host.
+			needs = []string{host}
+		} else {
+			needs = fusedHostNeeds(nv, needs, mergedInto, nodes.Views)
+		}
 
 		// The tools this node renders: its own (earliest-owner) tools, with a fuse SINK
 		// expanded to its ordered members (which may be drawn from absorbed sibling
@@ -3552,7 +3603,8 @@ func Build(rm *resolve.Model, st *ci.Subtree, b *ci.Build) Model {
 		}
 
 		if len(memberTools) == 0 {
-			jobs = append(jobs, JobView{Name: nv.Name, Class: ClassGate, IsGate: true, Needs: needs, Events: nv.When})
+			_, merged := mergedInto[nv.Name]
+			jobs = append(jobs, JobView{Name: nv.Name, Class: ClassGate, IsGate: true, Merged: merged, Needs: needs, Events: nv.When})
 			continue
 		}
 
@@ -4069,7 +4121,7 @@ func sortedKeysOf[V any](m map[string]V) []string {
 	return out
 }
 
-// contractGates drops every tool-less job that is neither a goal nor a sink, wiring its consumers to the jobs behind it.
+// contractGates drops every tool-less job that is neither a goal nor an unmerged sink, wiring its consumers to the jobs behind it.
 func contractGates(jobs []JobView, goals []string) (kept, dropped []JobView) {
 	needed := map[string]bool{}
 	for _, j := range jobs {
@@ -4079,7 +4131,7 @@ func contractGates(jobs []JobView, goals []string) (kept, dropped []JobView) {
 	}
 	gates := map[string][]string{}
 	for _, j := range jobs {
-		if j.IsGate && len(j.Steps) == 0 && needed[j.Name] && !slices.Contains(goals, j.Name) {
+		if j.IsGate && len(j.Steps) == 0 && (needed[j.Name] || j.Merged) && !slices.Contains(goals, j.Name) {
 			gates[j.Name] = j.Needs
 		}
 	}

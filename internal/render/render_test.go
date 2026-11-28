@@ -23,6 +23,7 @@ const (
 	testCell            = "cell"
 	testContainerBuild  = "container-build"
 	testOCIPush         = "oci-push"
+	testPublishImage    = "publish-image"
 	testCosignAttest    = "cosign-attest"
 	testCosignSign      = "cosign-sign"
 	testImageBuilt      = "image-built"
@@ -4850,6 +4851,63 @@ func TestSupplyChainPublishFuse(t *testing.T) {
 	}
 }
 
+// siblingFuseSubtree fuses a push, two sibling consumers of it and a node after one of them, as m6e/b19 chart publishing does.
+const siblingFuseSubtree = `{
+  "image": "b19/ubuntu",
+  "tools": {
+    "container-build": {"action": "container-build"},
+    "oci-push":        {"action": "oci-push", "fuse": "publish"},
+    "syft-sbom-tar":   {"image": "d9t/go-tools", "run": "auto-syft image", "artifact": "reports"},
+    "cosign-sign":     {"image": "d9t/go-tools", "run": "auto-cosign sign", "fuse": "publish"},
+    "cosign-attest":   {"image": "d9t/go-tools", "run": "auto-cosign attest", "fuse": "publish"},
+    "auto-helm-push":  {"image": "d9t/go-tools", "run": "auto-helm-push", "fuse": "publish"}
+  },
+  "nodes": {
+    "image-built":        {"needs": {"container-build": true}},
+    "publish-image":      {"when": {"events": ["tag", "primary"]}, "needs": {"image-built": true, "oci-push": true}},
+    "image-has-sbom":     {"when": {"events": ["tag"]}, "needs": {"image-built": true, "syft-sbom-tar": true}},
+    "image-is-signed":    {"when": {"events": ["tag"]}, "needs": {"publish-image": true, "cosign-sign": true}},
+    "image-is-attested":  {"when": {"events": ["tag"]}, "needs": {"publish-image": true, "image-has-sbom": true, "cosign-attest": true}},
+    "chart-is-published": {"when": {"events": ["tag"]}, "needs": {"image-is-signed": true, "auto-helm-push": true}},
+    "published":          {"goal": true, "needs": {"image-is-attested": true, "chart-is-published": true}}
+  }
+}`
+
+// TestFusedHostKeepsAbsorbedSiblingEdges pins that a fused job inherits the edges of every node it absorbs, siblings included.
+func TestFusedHostKeepsAbsorbedSiblingEdges(t *testing.T) {
+	st, err := ci.Parse([]byte(siblingFuseSubtree))
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	rm, err := resolve.Resolve(st)
+	if err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	m := Build(rm, st, nil)
+	host := jobOf(m, "auto-helm-push")
+	if host.Name != testPublishImage {
+		t.Errorf("the fused publish job must be named after the push node publish-image, got %q", host.Name)
+	}
+	if !contains(host.Needs, "image-has-sbom") {
+		t.Errorf("the fused job runs cosign-attest, so it must need image-has-sbom, got %v", host.Needs)
+	}
+	var order []string
+	for _, s := range host.Steps {
+		order = append(order, s.Name)
+	}
+	if want := []string{testOCIPush, testCosignAttest, testCosignSign, "auto-helm-push"}; !reflect.DeepEqual(order, want) {
+		t.Errorf("fused steps must be %v, got %v", want, order)
+	}
+	for _, j := range m.Jobs {
+		if j.IsGate && j.Name != "published" {
+			t.Errorf("absorbed node %q must not survive as an echo gate (needs %v)", j.Name, j.Needs)
+		}
+		if contains(j.Needs, "chart-is-published") || contains(j.Needs, "image-is-attested") {
+			t.Errorf("job %q must wait on the fused job, not on an absorbed node, needs %v", j.Name, j.Needs)
+		}
+	}
+}
+
 // TestPublishFuseNeverEntersTheImageStore pins the boundary that keeps the publish job
 // off the runner's SHARED containers-storage graphroot: `docker load` and the synthetic
 // secrets-provision step belong to the LIVE fuse group ALONE, because only its compose
@@ -4975,7 +5033,7 @@ func TestFusedPublishKeepsMemberEventGates(t *testing.T) {
 	}
 	m := Build(rm, st, nil)
 	sink := jobOf(m, testOCIPush)
-	if sink.Name != "publish-image" {
+	if sink.Name != testPublishImage {
 		t.Errorf("the fused push job must carry the push node's name, got %q", sink.Name)
 	}
 	gates := map[string]string{}
@@ -5059,7 +5117,7 @@ func TestSupplyChainSingletonNoOp(t *testing.T) {
 
 	// oci-push must remain hosted by its own node (publish-image), NOT absorbed into some
 	// fused sink — the singleton group is skipped.
-	if host := jobOf(m, testOCIPush).Name; host != "publish-image" {
+	if host := jobOf(m, testOCIPush).Name; host != testPublishImage {
 		t.Errorf("a lone fuse:publish oci-push must stay under publish-image (no fusing), got host %q", host)
 	}
 }
