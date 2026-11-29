@@ -187,7 +187,7 @@ jobs:
           persist-credentials: false
       - name: cosign-key-file-preflight
         if: vars.CI_SKIP_SIGNING_IS_READY != 'true' && vars.CI_SKIP_COSIGN_KEY_FILE_PREFLIGHT != 'true'
-        run: .makefile/b19/scripts/cosign-key-file.sh
+        run: .makefile/core/scripts/cosign-key-file.sh
       - name: cosign-preflight
         if: vars.CI_SKIP_SIGNING_IS_READY != 'true' && vars.CI_SKIP_COSIGN_PREFLIGHT != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1

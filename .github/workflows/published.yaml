@@ -582,10 +582,10 @@ jobs:
           sink: ${{ matrix.M6E_PUBLISH_SINK }}
       - name: cosign-key-file-attest
         if: (needs.release-tag.outputs.tag != '') && (vars.CI_ONLY_M6E_PUBLISH_SINK == '' || contains(format(',{0},', vars.CI_ONLY_M6E_PUBLISH_SINK), format(',{0},', matrix.M6E_PUBLISH_SINK))) && vars.CI_SKIP_IMAGE_IS_ATTESTED != 'true' && vars.CI_SKIP_COSIGN_KEY_FILE_ATTEST != 'true'
-        run: .makefile/b19/scripts/cosign-key-file.sh
+        run: .makefile/core/scripts/cosign-key-file.sh
       - name: cosign-key-file-sign
         if: (needs.release-tag.outputs.tag != '') && (vars.CI_ONLY_M6E_PUBLISH_SINK == '' || contains(format(',{0},', vars.CI_ONLY_M6E_PUBLISH_SINK), format(',{0},', matrix.M6E_PUBLISH_SINK))) && vars.CI_SKIP_IMAGE_IS_SIGNED != 'true' && vars.CI_SKIP_COSIGN_KEY_FILE_SIGN != 'true'
-        run: .makefile/b19/scripts/cosign-key-file.sh
+        run: .makefile/core/scripts/cosign-key-file.sh
       - name: cosign-sbom-attest
         if: (needs.release-tag.outputs.tag != '') && (vars.CI_ONLY_M6E_PUBLISH_SINK == '' || contains(format(',{0},', vars.CI_ONLY_M6E_PUBLISH_SINK), format(',{0},', matrix.M6E_PUBLISH_SINK))) && vars.CI_SKIP_IMAGE_IS_ATTESTED != 'true' && vars.CI_SKIP_COSIGN_SBOM_ATTEST != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -912,7 +912,7 @@ jobs:
           persist-credentials: false
       - name: cosign-key-file-preflight
         if: vars.CI_SKIP_SIGNING_IS_READY != 'true' && vars.CI_SKIP_COSIGN_KEY_FILE_PREFLIGHT != 'true'
-        run: .makefile/b19/scripts/cosign-key-file.sh
+        run: .makefile/core/scripts/cosign-key-file.sh
       - name: cosign-preflight
         if: vars.CI_SKIP_SIGNING_IS_READY != 'true' && vars.CI_SKIP_COSIGN_PREFLIGHT != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
