@@ -1433,14 +1433,6 @@ Refresh the shared ClamAV virus database
 
 > Image: D9T_MISC_TOOLS_IMAGE
 
-### `clamav-scan-source`
-
-Scan project source for malware (clamav)
-
-`auto-clamav fs`
-
-> Image: D9T_MISC_TOOLS_IMAGE
-
 ### `gitleaks`
 
 Scan Git history for leaked secrets
@@ -1616,6 +1608,10 @@ Run the healthcheck.d scripts inside the running container
 ### `container-read-only-probe`
 
 Restart the compose stack with the image on a read-only root and assert it turns healthy
+
+### `container-restricted-probe`
+
+Restart the compose stack read-only under Pod Security restricted and assert it turns healthy
 
 ### `container-test`
 
