@@ -3079,7 +3079,7 @@ const liveSubtree = `{
   "matrix": {"axes": {"B19_UBUNTU_SERIES": ["resolute", "noble"]}},
   "tools": {
     "container-build": {"action": "container-build"},
-    "dc-up-d":         {"fuse": "live", "run": "docker compose up -d --wait", "set-env": {"COMPOSE_FILE": ".compose/pipeline.yaml"}},
+    "dc-up-d":         {"fuse": "live", "run": "docker compose up -d --wait", "set-env": {"COMPOSE_FILE": ".compose/ci.yaml"}},
     "container-test":  {"fuse": "live", "run": "docker exec \"${M6E_CONTAINER_INSTANCE}\" test.d"}
   },
   "nodes": {
@@ -3144,7 +3144,7 @@ func TestLiveLeavesFuse(t *testing.T) {
 	if jobEnv[ImageFullnameEnv] != wantImage {
 		t.Errorf("fused live job must inject %s=%q (the run-scoped loaded ref), got %q", ImageFullnameEnv, wantImage, jobEnv[ImageFullnameEnv])
 	}
-	if jobEnv["COMPOSE_FILE"] != ".compose/pipeline.yaml" {
+	if jobEnv["COMPOSE_FILE"] != ".compose/ci.yaml" {
 		t.Errorf("authored set-env literal COMPOSE_FILE must land on the fused job env, got %+v", jobEnv)
 	}
 	// IDENTITY = ci-<basename> (no ci-app hardcode) + a per-RUN suffix so two runs of the
@@ -3222,7 +3222,7 @@ func TestLiveLeavesFuse(t *testing.T) {
 		// Job `env:` values carry the EXPANDED tag (the env context does not exist yet
 		// while the block is evaluated) — see inlineHoists.
 		"M6E_IMAGE_FULLNAME: b19/ubuntu:${{ vars.BASE_IMAGE_DEFAULT_VERSION || 'latest' }}",
-		"COMPOSE_FILE: .compose/pipeline.yaml",
+		"COMPOSE_FILE: .compose/ci.yaml",
 		"M6E_COMPOSE_PROJECT_NAME: ci-b19-ubuntu",
 		"M6E_CONTAINER_INSTANCE: ci-b19-ubuntu",
 	} {

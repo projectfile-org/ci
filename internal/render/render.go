@@ -2399,7 +2399,7 @@ func (s StepView) RunToolPull() string {
 func (s StepView) ExecContainer() string { return "${{ env." + ContainerInstanceEnv + " }}" }
 
 // liveNetwork is the symbolic Manifest.Network value meaning "the live compose stack's
-// network"; composeNetworkSuffix mirrors the m6e/container pipeline.yaml convention that
+// network"; composeNetworkSuffix mirrors the m6e/container ci.yaml convention that
 // names that network <project>-network. This is the ONE place the resolver must know that
 // naming, so a `network: live` tool can JOIN the stack dc-up-d brought up (companion of
 // `fuse: live`, which co-locates the tool into the same job).
