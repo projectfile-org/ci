@@ -13,6 +13,8 @@
 .container/*/locale/*.mo
 .env
 .fetch
+.helm/*/Chart.lock
+.helm/*/charts/
 .makefile/bootstrap
 .secrets/
 .worktrees/
