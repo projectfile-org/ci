@@ -63,4 +63,16 @@ gpg --encrypt --armor --recipient B64C122EE16C3746 message.txt
 Projectfile CI Resolver no ofrece actualmente un programa de recompensas. Aun así
 agradecemos los informes divulgados de forma responsable — consulta el canal de
 contacto anterior.
+
+## Vulnerabilidades reconocidas
+
+Los siguientes hallazgos fueron revisados y se suprimen de forma intencionada
+(la corrección depende de una versión posterior del proyecto base o el aviso no
+aplica a este proyecto):
+
+| ID | Motivo |
+| --- | --- |
+| [KSV-0021](https://osv.dev/vulnerability/KSV-0021) | by design, generated charts run in group 0 so b19 images start under any uid |
+| [KSV-0116](https://osv.dev/vulnerability/KSV-0116) | by design, generated charts run in group 0 so b19 images start under any uid |
+
 <!-- textlint-enable -->
