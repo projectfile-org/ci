@@ -26,7 +26,7 @@ keywords:
   - go
 dependencies:
   - name: projectfile
-    version: 0.3.0
+    version: 0.4.0
     repository: oci://kiota.ch/projectfile/charts
 annotations:
   artifacthub.io/images: |
