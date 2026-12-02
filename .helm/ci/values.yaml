@@ -10,7 +10,7 @@ projectfile:
   component: ci
   image:
     repository: docker.io/damianbuho/projectfile-ci
-    tag: 3.4.3
+    tag: 3.5.0
     digest: ""
   shape: singleton
   size: small
