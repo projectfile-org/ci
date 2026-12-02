@@ -2978,9 +2978,9 @@ func toolStep(j resolve.Job, st *ci.Subtree, b *ci.Build, dispatchArgs map[strin
 				caches = append(caches, m)
 			}
 		}
-		sort.Slice(caches, func(i, j int) bool { return caches[i].From < caches[j].From })
+		sort.Slice(caches, func(i, j int) bool { return caches[i].CacheName() < caches[j].CacheName() })
 		for _, m := range caches {
-			step.Caches = append(step.Caches, Cache{Name: m.From, Path: m.To, Mode: m.VolOpt()})
+			step.Caches = append(step.Caches, Cache{Name: m.CacheName(), Path: m.To, Mode: m.VolOpt()})
 		}
 	}
 	// Matrix axis bindings: the VALUE each run-tool step forwards and the node-job lifts.
@@ -3185,10 +3185,10 @@ func toolStep(j resolve.Job, st *ci.Subtree, b *ci.Build, dispatchArgs map[strin
 					mounts = append(mounts, m)
 				}
 			}
-			sort.Slice(mounts, func(i, j int) bool { return mounts[i].From < mounts[j].From })
+			sort.Slice(mounts, func(i, j int) bool { return mounts[i].CacheName() < mounts[j].CacheName() })
 			pairs := make([]string, len(mounts))
 			for i, m := range mounts {
-				pairs[i] = m.From + "=" + m.To
+				pairs[i] = m.CacheName() + "=" + m.To
 			}
 			step.MountsArg = strings.Join(pairs, " ")
 		}

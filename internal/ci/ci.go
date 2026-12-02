@@ -20,6 +20,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"kiota.ch/projectfile/core/v2/pkg/genlog"
 	"kiota.ch/projectfile/core/v2/pkg/interp"
@@ -517,7 +518,24 @@ func (m Mount) VolOpt() string {
 // IsPath reports whether this mount's `from` is a real host PATH (it contains a
 // `/`) rather than a managed-volume NAME. A path mount is m6e-only — the forge
 // lowering skips it (an ephemeral runner has no such host directory).
-func (m Mount) IsPath() bool { return strings.Contains(m.From, "/") }
+func (m Mount) IsPath() bool {
+	if strings.HasPrefix(m.From, "$") {
+		return m.CacheName() == "" // a `$`-led source with no leading variable has no forge cache name
+	}
+	return strings.Contains(m.From, "/")
+}
+
+// CacheName is the forge cache this mount keys: the NAME itself, or a `$`-led host dir’s leading variable, lower-kebab (`$${GOCACHE:-…}` → gocache).
+func (m Mount) CacheName() string {
+	if !strings.HasPrefix(m.From, "$") {
+		return m.From
+	}
+	v := strings.TrimLeft(m.From, "${")
+	if i := strings.IndexFunc(v, func(r rune) bool { return r != '_' && !unicode.IsLetter(r) && !unicode.IsDigit(r) }); i >= 0 {
+		v = v[:i]
+	}
+	return strings.ToLower(strings.ReplaceAll(v, "_", "-"))
+}
 
 // EnabledFor reports whether this tool participates in the named lowering target.
 // Not realistically 1:1 across vendors: a doc *-fix only makes sense under m6e (CI

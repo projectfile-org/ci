@@ -34,15 +34,35 @@ func TestMountVolOpt(t *testing.T) {
 // managed-volume name both planes can mount.
 func TestMountIsPath(t *testing.T) {
 	for from, want := range map[string]bool{
-		"/app/ws":      true,
-		"app-cache":    false,
-		"cache/extra":  true,
-		"":             false,
-		"/":            true,
-		"relative/dir": true,
+		"/app/ws":                               true,
+		"app-cache":                             false,
+		"cache/extra":                           true,
+		"":                                      false,
+		"/":                                     true,
+		"relative/dir":                          true,
+		"$${GOCACHE:-$${HOME}/.cache/go-build}": false,
+		"${GOMODCACHE:-/x}":                     false,
+		"$(XDG_CACHE_HOME)/go":                  true,
+		"$":                                     true,
 	} {
 		if got := (Mount{From: from}).IsPath(); got != want {
 			t.Errorf("Mount{from:%q}.IsPath() = %v, want %v", from, got, want)
+		}
+	}
+}
+
+// TestMountCacheName pins the forge cache name: a NAME verbatim, a `$`-led source by its leading variable.
+func TestMountCacheName(t *testing.T) {
+	for from, want := range map[string]string{
+		"grype-db": "grype-db",
+		"$${GOCACHE:-$${XDG_CACHE_HOME:-$${HOME}/.cache}/go-build}": "gocache",
+		"${GOMODCACHE:-${GOPATH:-${HOME}/go}/pkg/mod}":              "gomodcache",
+		"$HOME/x":       "home",
+		"$${MY_DIR_2}/": "my-dir-2",
+		"$(XDG)/a":      "",
+	} {
+		if got := (Mount{From: from}).CacheName(); got != want {
+			t.Errorf("Mount{from:%q}.CacheName() = %q, want %q", from, got, want)
 		}
 	}
 }
