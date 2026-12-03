@@ -83,19 +83,32 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - name: stamp go
-        id: stamp-go
+      - name: stamp gocache
+        id: stamp-gocache
         if: (vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true'
         run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
-      - name: restore go
-        id: restore-go
+      - name: restore gocache
+        id: restore-gocache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         if: (vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true'
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
           restore-keys: |
-            ci-cache-go-
+            ci-cache-gocache-
+      - name: stamp gomodcache
+        id: stamp-gomodcache
+        if: (vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true'
+        run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
+      - name: restore gomodcache
+        id: restore-gomodcache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: (vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true'
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}
+          restore-keys: |
+            ci-cache-gomodcache-
       - name: build-binaries
         if: (vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -110,13 +123,19 @@ jobs:
             GOARCH
             GOOS
             GOPROXY
-          mounts: ${{ runner.temp }}/ci-cache/go:/app/.cache/go:rw
-      - name: save go
+          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/go/pkg/mod:rw
+      - name: save gocache
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        if: ((vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true') && steps.restore-go.outputs.cache-hit != 'true'
+        if: ((vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true') && steps.restore-gocache.outputs.cache-hit != 'true'
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
+      - name: save gomodcache
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: ((vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true') && steps.restore-gomodcache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: (vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true'
         with:
@@ -1113,19 +1132,32 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - name: stamp go
-        id: stamp-go
+      - name: stamp gocache
+        id: stamp-gocache
         if: vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true'
         run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
-      - name: restore go
-        id: restore-go
+      - name: restore gocache
+        id: restore-gocache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         if: vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true'
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
           restore-keys: |
-            ci-cache-go-
+            ci-cache-gocache-
+      - name: stamp gomodcache
+        id: stamp-gomodcache
+        if: vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true'
+        run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
+      - name: restore gomodcache
+        id: restore-gomodcache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true'
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}
+          restore-keys: |
+            ci-cache-gomodcache-
       - name: go-test
         if: vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -1135,13 +1167,19 @@ jobs:
           run: auto-go-test
           env: |-
             GOPROXY
-          mounts: ${{ runner.temp }}/ci-cache/go:/app/.cache/go:rw
-      - name: save go
+          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/go/pkg/mod:rw
+      - name: save gocache
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        if: (vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true') && steps.restore-go.outputs.cache-hit != 'true'
+        if: (vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true') && steps.restore-gocache.outputs.cache-hit != 'true'
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
+      - name: save gomodcache
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: (vars.CI_SKIP_SOURCE_IS_TESTED != 'true' && vars.CI_SKIP_GO_TEST != 'true') && steps.restore-gomodcache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}
   source-passes-lint:
     runs-on: ubuntu-26.04
     needs: ["gpg-is-ready", "release-tag", "runner-is-ready", "signing-is-ready"]
@@ -1158,19 +1196,32 @@ jobs:
           image: ${{ vars.D9T_R_TOOLS_IMAGE || format('{0}/d9t/r-tools', vars.SOURCE_DOCKER_REGISTRY || 'ghcr.io/damian-buho') }}
           version: ${{ env.M6E_TAG }}
           run: auto-cffr-validate
-      - name: stamp go
-        id: stamp-go
+      - name: stamp gocache
+        id: stamp-gocache
         if: (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_GO_VET != 'true')
         run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
-      - name: restore go
-        id: restore-go
+      - name: restore gocache
+        id: restore-gocache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         if: (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_GO_VET != 'true')
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
           restore-keys: |
-            ci-cache-go-
+            ci-cache-gocache-
+      - name: stamp gomodcache
+        id: stamp-gomodcache
+        if: (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_GO_VET != 'true')
+        run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
+      - name: restore gomodcache
+        id: restore-gomodcache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_GO_VET != 'true')
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}
+          restore-keys: |
+            ci-cache-gomodcache-
       - name: auto-golangci-lint
         if: vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -1181,7 +1232,7 @@ jobs:
           env: |-
             GOPROXY
             M6E_CHECK_OUTDATED_STRICT
-          mounts: ${{ runner.temp }}/ci-cache/go:/app/.cache/go:rw
+          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/go/pkg/mod:rw
       - name: auto-gosec
         if: vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -1191,7 +1242,7 @@ jobs:
           run: auto-gosec
           env: |-
             GOPROXY
-          mounts: ${{ runner.temp }}/ci-cache/go:/app/.cache/go:rw
+          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/go/pkg/mod:rw
       - name: auto-jsonlint
         if: vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_JSONLINT != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -1252,13 +1303,19 @@ jobs:
           run: go vet ./...
           env: |-
             GOPROXY
-          mounts: ${{ runner.temp }}/ci-cache/go:/app/.cache/go:rw
-      - name: save go
+          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/go/pkg/mod:rw
+      - name: save gocache
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        if: ((vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_GO_VET != 'true')) && steps.restore-go.outputs.cache-hit != 'true'
+        if: ((vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_GO_VET != 'true')) && steps.restore-gocache.outputs.cache-hit != 'true'
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
+      - name: save gomodcache
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: ((vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOLANGCI_LINT != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true') || (vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_GO_VET != 'true')) && steps.restore-gomodcache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}
       - name: hadolint
         if: vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_HADOLINT != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1

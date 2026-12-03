@@ -43,19 +43,32 @@ jobs:
             M6E_CHECK_OUTDATED_DEPS_ATTEMPTS
             M6E_CHECK_OUTDATED_DEPS_HOLD
             M6E_CHECK_OUTDATED_STRICT
-      - name: stamp go
-        id: stamp-go
+      - name: stamp gocache
+        id: stamp-gocache
         if: vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true'
         run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
-      - name: restore go
-        id: restore-go
+      - name: restore gocache
+        id: restore-gocache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         if: vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true'
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
           restore-keys: |
-            ci-cache-go-
+            ci-cache-gocache-
+      - name: stamp gomodcache
+        id: stamp-gomodcache
+        if: vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true'
+        run: echo "stamp=$(( $(date -u +%s) / 28800 ))" >> "$GITHUB_OUTPUT"
+      - name: restore gomodcache
+        id: restore-gomodcache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true'
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}
+          restore-keys: |
+            ci-cache-gomodcache-
       - name: check-outdated-go
         if: vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true'
         uses: projectfile-org/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -65,10 +78,16 @@ jobs:
           run: .makefile/core/scripts/check-outdated.sh ' -> v' go-outdated
           env: |-
             GOPROXY
-          mounts: ${{ runner.temp }}/ci-cache/go:/app/.cache/go:rw
-      - name: save go
+          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/go/pkg/mod:rw
+      - name: save gocache
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        if: (vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true') && steps.restore-go.outputs.cache-hit != 'true'
+        if: (vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true') && steps.restore-gocache.outputs.cache-hit != 'true'
         with:
-          path: ${{ runner.temp }}/ci-cache/go
-          key: ci-cache-go-${{ steps.stamp-go.outputs.stamp }}
+          path: ${{ runner.temp }}/ci-cache/gocache
+          key: ci-cache-gocache-${{ steps.stamp-gocache.outputs.stamp }}
+      - name: save gomodcache
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: (vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true') && steps.restore-gomodcache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ci-cache/gomodcache
+          key: ci-cache-gomodcache-${{ steps.stamp-gomodcache.outputs.stamp }}

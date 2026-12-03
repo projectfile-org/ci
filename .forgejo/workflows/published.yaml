@@ -95,7 +95,7 @@ jobs:
             GOARCH
             GOOS
             GOPROXY
-          mounts: /app/data/ci-cache/go:/app/.cache/go:rw
+          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/go/pkg/mod:rw
       - uses: forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         if: (vars.CI_ONLY_TARGET_ARCH == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_ARCH), format(',{0},', matrix.TARGET_ARCH))) && (vars.CI_ONLY_TARGET_OS == '' || contains(format(',{0},', vars.CI_ONLY_TARGET_OS), format(',{0},', matrix.TARGET_OS))) && vars.CI_SKIP_BINARIES_ARE_BUILT != 'true' && vars.CI_SKIP_BUILD_BINARIES != 'true'
         with:
@@ -1037,7 +1037,7 @@ jobs:
           run: auto-go-test
           env: |-
             GOPROXY
-          mounts: /app/data/ci-cache/go:/app/.cache/go:rw
+          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/go/pkg/mod:rw
   source-passes-lint:
     runs-on: docker
     needs: ["gpg-is-ready", "release-tag", "runner-is-ready", "signing-is-ready"]
@@ -1064,7 +1064,7 @@ jobs:
           env: |-
             GOPROXY
             M6E_CHECK_OUTDATED_STRICT
-          mounts: /app/data/ci-cache/go:/app/.cache/go:rw
+          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/go/pkg/mod:rw
       - name: auto-gosec
         if: vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_GOSEC != 'true'
         uses: projectfile/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -1074,7 +1074,7 @@ jobs:
           run: auto-gosec
           env: |-
             GOPROXY
-          mounts: /app/data/ci-cache/go:/app/.cache/go:rw
+          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/go/pkg/mod:rw
       - name: auto-jsonlint
         if: vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_AUTO_JSONLINT != 'true'
         uses: projectfile/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1
@@ -1135,7 +1135,7 @@ jobs:
           run: go vet ./...
           env: |-
             GOPROXY
-          mounts: /app/data/ci-cache/go:/app/.cache/go:rw
+          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/go/pkg/mod:rw
       - name: hadolint
         if: vars.CI_SKIP_SOURCE_PASSES_LINT != 'true' && vars.CI_SKIP_HADOLINT != 'true'
         uses: projectfile/actions/run-tool@711f437b2371ba86da564452390b7e885c2d788a # v1

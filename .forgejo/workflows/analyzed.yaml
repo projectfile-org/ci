@@ -37,7 +37,7 @@ jobs:
           run: auto-gremlins
           env: |-
             GOPROXY
-          mounts: /app/data/ci-cache/go:/app/.cache/go:rw
+          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/go/pkg/mod:rw
   image-is-analyzed:
     runs-on: docker
     if: github.event_name == 'workflow_dispatch'
