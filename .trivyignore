@@ -8,8 +8,8 @@
 # direct edits here are overwritten on the next generation.
 # pf-cli-managed: yes
 
-# https://osv.dev/vulnerability/KSV-0021
+# https://avd.aquasec.com/misconfig/ksv-0021
 KSV-0021
 
-# https://osv.dev/vulnerability/KSV-0116
+# https://avd.aquasec.com/misconfig/ksv-0116
 KSV-0116
