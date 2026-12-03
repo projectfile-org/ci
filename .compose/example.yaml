@@ -8,22 +8,34 @@
 
 services:
   ci:
-    image: docker.io/damianbuho/projectfile-ci:latest  # primary ref of org.projectfile.sinks
-    restart: "unless-stopped"  # shape singleton ← implicit unit
-    read_only: true  # secure default; org.projectfile.bridge.compose.example.read-only: false disables
-    command:  # implicit unit idles; org.projectfile.bridge.compose.example.idle: false disables
+    # primary ref of org.projectfile.sinks
+    image: docker.io/damianbuho/projectfile-ci:latest
+    # shape singleton ← implicit unit
+    restart: "unless-stopped"
+    # secure default; org.projectfile.bridge.compose.example.read-only: false disables
+    read_only: true
+    # implicit unit idles; org.projectfile.bridge.compose.example.idle: false disables
+    command:
       - "sleep"
       - "infinity"
-    cap_drop: [ALL]  # secure default
-    security_opt: [no-new-privileges:true]  # secure default
+    # secure default
+    cap_drop: [ALL]
+    # secure default
+    security_opt: [no-new-privileges:true]
     tmpfs:
-      - /tmp:size=256m  # a quarter of the memory, size small ← default size
-      - /run/b19:size=128m  # an eighth of the memory, size small ← default size
+      # a quarter of the memory, size small ← default size
+      - /tmp:size=256m
+      # an eighth of the memory, size small ← default size
+      - /run/b19:size=128m
     deploy:
       resources:
         limits:
-          cpus: "1.0"  # size small ← default size
-          memory: 1g  # size small ← default size
+          # size small ← default size
+          cpus: "1.0"
+          # size small ← default size
+          memory: 1g
     healthcheck:
-      test: ["CMD", "healthcheck.d"]  # org.projectfile.health.combined
-    stop_grace_period: 30s  # org.projectfile.health.stop-timeout plus 10s
+      # org.projectfile.health.combined
+      test: ["CMD", "healthcheck.d"]
+    # org.projectfile.health.stop-timeout plus 10s
+    stop_grace_period: 30s
