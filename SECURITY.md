@@ -69,5 +69,5 @@ depends on an upstream release, or the advisory does not apply to this project):
 
 | ID | Reason |
 | --- | --- |
-| [KSV-0021](https://osv.dev/vulnerability/KSV-0021) | by design, generated charts run in group 0 so b19 images start under any uid |
-| [KSV-0116](https://osv.dev/vulnerability/KSV-0116) | by design, generated charts run in group 0 so b19 images start under any uid |
+| [KSV-0021](https://avd.aquasec.com/misconfig/ksv-0021) | by design, generated charts run in group 0 so b19 images start under any uid |
+| [KSV-0116](https://avd.aquasec.com/misconfig/ksv-0116) | by design, generated charts run in group 0 so b19 images start under any uid |

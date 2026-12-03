@@ -7,28 +7,28 @@
 # pf-cli-managed: yes
 
 projectfile:
-  component: ci
+  component: ci  # unit name ← org.projectfile.deploy.default
   image:
-    repository: docker.io/damianbuho/projectfile-ci
-    tag: 3.5.0
+    repository: docker.io/damianbuho/projectfile-ci  # primary ref of org.projectfile.sinks
+    tag: 3.5.0  # identity.version
     digest: ""
-  shape: singleton
-  size: small
+  shape: singleton  # implicit unit
+  size: small  # default size
   scratch:
-    - name: tmp
+    - name: tmp  # a quarter of the memory, size small
       path: /tmp
       sizeLimit: 256Mi
-    - name: b19
+    - name: b19  # an eighth of the memory, size small
       path: /run/b19
       sizeLimit: 128Mi
   probes:
-    readiness:
+    readiness:  # org.projectfile.health.readiness
       - readycheck.d
-    liveness:
+    liveness:  # org.projectfile.health.liveness
       - livecheck.d
   test:
-    command:
+    command:  # org.projectfile.health.answers
       - bash
       - -c
       - '[ "$PF_TEST_PROTOCOL" != TCP ] || exec 3<>"/dev/tcp/$PF_TEST_HOST/$PF_TEST_PORT"'
-  terminationGracePeriodSeconds: 30
+  terminationGracePeriodSeconds: 30  # org.projectfile.health.stop-timeout plus 10s
