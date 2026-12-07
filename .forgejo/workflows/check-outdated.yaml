@@ -50,4 +50,4 @@ jobs:
           run: .makefile/core/scripts/check-outdated.sh ' -> v' go-outdated
           env: |-
             GOPROXY
-          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/go/pkg/mod:rw
+          mounts: /app/data/ci-cache/gocache:/app/.cache/go-build:rw /app/data/ci-cache/gomodcache:/app/.cache/go-mod:rw

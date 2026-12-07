@@ -78,7 +78,7 @@ jobs:
           run: .makefile/core/scripts/check-outdated.sh ' -> v' go-outdated
           env: |-
             GOPROXY
-          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/go/pkg/mod:rw
+          mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/.cache/go-mod:rw
       - name: save gocache
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         if: (vars.CI_SKIP_CHECK_OUTDATED != 'true' && vars.CI_SKIP_CHECK_OUTDATED_GO != 'true') && steps.restore-gocache.outputs.cache-hit != 'true'
