@@ -4990,7 +4990,7 @@ func (w withheldSet) rows(axes []ci.Axis, excludes []ci.Exclusion) []MatrixRowVi
 		if len(vars) == 0 {
 			continue
 		}
-		fields := make([]KVView, 0, len(axes)+len(vars))
+		fields := make([]KVView, 0, max(len(axes), len(vars)))
 		for _, a := range axes {
 			fields = append(fields, KVView{Key: a.Key, Value: c[a.Key]})
 		}
