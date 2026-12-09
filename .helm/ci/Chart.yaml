@@ -10,8 +10,8 @@ apiVersion: v2
 name: ci
 description: Lowers the org.projectfile.ci DAG to CI workflows
 type: application
-version: 3.6.2
-appVersion: 3.6.2
+version: 3.6.3
+appVersion: 3.6.3
 kubeVersion: '>=1.30.0-0'
 sources:
   - https://kiota.ch/projectfile/ci
@@ -31,5 +31,5 @@ dependencies:
 annotations:
   artifacthub.io/images: |
     - name: ci
-      image: docker.io/damianbuho/projectfile-ci:3.6.2
+      image: docker.io/damianbuho/projectfile-ci:3.6.3
   artifacthub.io/license: MIT
