@@ -1300,7 +1300,7 @@ jobs:
         with:
           image: ${{ vars.GO_TOOL_IMAGE || format('{0}/b19/go', vars.SOURCE_DOCKER_REGISTRY || 'ghcr.io/damian-buho') }}
           version: ${{ env.M6E_TAG }}
-          run: go vet ./...
+          run: go vet work
           env: |-
             GOPROXY
           mounts: ${{ runner.temp }}/ci-cache/gocache:/app/.cache/go-build:rw ${{ runner.temp }}/ci-cache/gomodcache:/app/.cache/go-mod:rw
