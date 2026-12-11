@@ -13,7 +13,7 @@ projectfile:
     # primary ref of org.projectfile.sinks
     repository: docker.io/damianbuho/projectfile-ci
     # identity.version
-    tag: 3.6.3
+    tag: 3.6.4
     digest: ""
   # implicit unit
   shape: singleton
