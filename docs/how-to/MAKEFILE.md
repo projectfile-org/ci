@@ -161,7 +161,7 @@ Table every environment variable the image sets into docs/configuration.d
 
 Apply gofix rewrites to Go code
 
-`go fix ./...`
+`go fix work`
 
 > Image: GO_TOOL_IMAGE
 
@@ -169,7 +169,7 @@ Apply gofix rewrites to Go code
 
 Format Go source with gofmt
 
-`go fmt ./...`
+`go fmt work`
 
 > Image: GO_TOOL_IMAGE
 
@@ -185,7 +185,7 @@ Format the staged Go source with gofmt
 
 Prune and sync go.mod dependencies
 
-`go mod tidy`
+`.makefile/library/scripts/go-mod-tidy.sh`
 
 > Image: GO_TOOL_IMAGE
 
@@ -873,7 +873,7 @@ Enforce folder naming conventions
 
 Report suspicious Go constructs
 
-`go vet ./...`
+`go vet work`
 
 > Image: GO_TOOL_IMAGE
 
@@ -1171,6 +1171,12 @@ Regenerate docs/how-to/MAKEFILE.md from the #@ help annotations
 
 Update the .makefile/ submodules, then regenerate docs/how-to/MAKEFILE.md
 
+### `m6e-update-and-commit`
+
+Update and commit the .makefile/ submodules in one step
+
+> *Internal target*
+
 ### `pf-bridge-list`
 
 List available projectfile bridges
@@ -1242,14 +1248,6 @@ Remove the .secrets directory
 ### `wipe`
 
 Wipe — clean plus every destructive teardown the bolt-ons declare, reports last
-
-## Meta
-
-### `m6e-update-and-commit`
-
-Update and commit the .makefile/ submodules in one step
-
-> *Internal target*
 
 ## Release
 
