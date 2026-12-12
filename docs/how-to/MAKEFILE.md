@@ -425,7 +425,7 @@ Format shell scripts with shfmt
 
 Capture each declared --help into docs/usage.d
 
-`.makefile/container/scripts/usage-capture.sh --default-lang=${org.projectfile.i18n.default-language} ${org.projectfile.i18n.languages[]}`
+`.makefile/core/scripts/usage-capture.sh --default-lang=${org.projectfile.i18n.default-language} ${org.projectfile.i18n.languages[]}`
 
 > Image: host runner
 
@@ -1126,6 +1126,14 @@ Verify every file carries licence information (REUSE)
 Crawl and lint one site org.spiderlint.sites names, as spiderlint-SITE
 
 ### `usage-check`
+
+Verify the committed --help captures match the declared executable
+
+`.makefile/core/scripts/usage-capture.sh --check --default-lang=${org.projectfile.i18n.default-language} ${org.projectfile.i18n.languages[]}`
+
+> Image: PF_CLI_IMAGE
+
+### `usage-check-image`
 
 Verify the committed --help captures in docs/usage.d match the declared executable, else the built image
 
