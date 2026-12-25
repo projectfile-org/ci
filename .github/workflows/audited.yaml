@@ -67,6 +67,8 @@ jobs:
     env:
       M6E_IMAGE_PUBLISHED: ghcr.io/projectfile-org/ci:dev
       CI_IGNORE_VULNERABILITIES: ${{ vars.CI_IGNORE_VULNERABILITIES }}
+      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+      REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -96,6 +98,8 @@ jobs:
             M6E_IMAGE_PUBLISHED=ghcr.io/projectfile-org/ci:dev
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=N
+            REGISTRY_PASSWORD=${{ secrets.REGISTRY_PASSWORD }}
+            REGISTRY_USERNAME=${{ secrets.REGISTRY_USERNAME }}
           mounts: ${{ runner.temp }}/ci-cache/grype:/app/.cache/grype:rw
       - name: save grype
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -127,6 +131,8 @@ jobs:
             M6E_IMAGE_PUBLISHED=ghcr.io/projectfile-org/ci:dev
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=N
+            REGISTRY_PASSWORD=${{ secrets.REGISTRY_PASSWORD }}
+            REGISTRY_USERNAME=${{ secrets.REGISTRY_USERNAME }}
             TRIVY_CACHE_BACKEND
           mounts: ${{ runner.temp }}/ci-cache/trivy:/app/.cache/trivy:rw
       - name: save trivy

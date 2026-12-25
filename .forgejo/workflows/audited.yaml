@@ -65,6 +65,8 @@ jobs:
     env:
       M6E_IMAGE_PUBLISHED: kiota.ch/projectfile/ci:dev
       CI_IGNORE_VULNERABILITIES: ${{ vars.CI_IGNORE_VULNERABILITIES }}
+      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+      REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -81,6 +83,8 @@ jobs:
             M6E_IMAGE_PUBLISHED=kiota.ch/projectfile/ci:dev
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=Y
+            REGISTRY_PASSWORD=${{ secrets.REGISTRY_PASSWORD }}
+            REGISTRY_USERNAME=${{ secrets.REGISTRY_USERNAME }}
           mounts: /app/data/ci-cache/grype:/app/.cache/grype:rw
       - name: trivy-scan-registry
         if: (!cancelled()) && vars.CI_SKIP_IMAGE_IS_AUDITED != 'true' && vars.CI_SKIP_TRIVY_SCAN_REGISTRY != 'true'
@@ -93,6 +97,8 @@ jobs:
             M6E_IMAGE_PUBLISHED=kiota.ch/projectfile/ci:dev
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=Y
+            REGISTRY_PASSWORD=${{ secrets.REGISTRY_PASSWORD }}
+            REGISTRY_USERNAME=${{ secrets.REGISTRY_USERNAME }}
             TRIVY_CACHE_BACKEND
           mounts: /app/data/ci-cache/trivy:/app/.cache/trivy:rw
       - uses: forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
