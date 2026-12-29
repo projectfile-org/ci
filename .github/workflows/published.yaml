@@ -962,7 +962,7 @@ jobs:
             ${{ vars.D9T_R_TOOLS_IMAGE || format('{0}/d9t/r-tools', vars.SOURCE_DOCKER_REGISTRY || 'ghcr.io/damian-buho') }} ${{ env.M6E_TAG }} auto-cffr-validate -
             ${{ vars.DOCKER_CLI_IMAGE || 'docker' }} 29.8.1-cli sh -
             ${{ vars.GO_TOOL_IMAGE || format('{0}/b19/go', vars.SOURCE_DOCKER_REGISTRY || 'ghcr.io/damian-buho') }} ${{ env.M6E_TAG }} go -
-            ${{ vars.HADOLINT_IMAGE || 'hadolint/hadolint' }} v2.16.1 hadolint -
+            ${{ vars.HADOLINT_IMAGE || 'hadolint/hadolint' }} v2.18.0 hadolint -
             ${{ vars.IGNORELINT_IMAGE || format('{0}/ignorelint', vars.SOURCE_DOCKER_REGISTRY || 'ghcr.io/damian-buho') }} ${{ env.M6E_TAG }} ignorelint -
             ${{ vars.PF_BRIDGE_IMAGE || format('{0}/bridge', vars.SOURCE_DOCKER_REGISTRY || 'ghcr.io/projectfile-org') }} ${{ env.M6E_TAG }} pf-bridge -
             ${{ vars.PF_CLI_IMAGE || format('{0}/cli', vars.SOURCE_DOCKER_REGISTRY || 'ghcr.io/projectfile-org') }} ${{ env.M6E_TAG }} pf-cli -
@@ -1322,7 +1322,7 @@ jobs:
         uses: projectfile-org/actions/run-tool@5ebde8f75c211a8847388e668bc47b0b34a26ac6 # v1
         with:
           image: ${{ vars.HADOLINT_IMAGE || 'hadolint/hadolint' }}
-          version: v2.16.1
+          version: v2.18.0
           pull: missing
           run: hadolint Dockerfile
       - name: ignorelint-check
