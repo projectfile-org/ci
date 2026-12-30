@@ -175,7 +175,7 @@ func variantKey(view *NamingView, variant string) string {
 		return ""
 	}
 	var vals []string
-	for _, line := range strings.Split(variant, "\n") {
+	for line := range strings.SplitSeq(variant, "\n") {
 		vals = append(vals, strings.Fields(line)[0])
 	}
 	return strings.Join(vals, " ")

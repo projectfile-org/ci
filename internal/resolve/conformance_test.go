@@ -29,9 +29,9 @@ import (
 )
 
 type vector struct {
-	Description string                   `yaml:"description"`
-	Includes    []map[string]interface{} `yaml:"includes"`
-	Input       map[string]interface{}   `yaml:"input"`
+	Description string           `yaml:"description"`
+	Includes    []map[string]any `yaml:"includes"`
+	Input       map[string]any   `yaml:"input"`
 	Expect      struct {
 		Runs   []string          `yaml:"runs"`
 		Counts map[string]int    `yaml:"counts"`
@@ -58,13 +58,13 @@ func vectorsDir(t *testing.T) string {
 // writePF materialises a CI subtree as a minimal valid projectfile document on
 // disk (the only language the reader speaks); ci.Load resolves `includes:` and
 // deep-merges via core exactly as in production.
-func writePF(t *testing.T, path string, ciSubtree map[string]interface{}, includes []string) {
+func writePF(t *testing.T, path string, ciSubtree map[string]any, includes []string) {
 	t.Helper()
-	doc := map[string]interface{}{
+	doc := map[string]any{
 		"$schema":  "https://projectfile.org/schema/v1.json",
 		"identity": map[string]string{"namespace": "org.test", "name": "vec"},
 		"license":  map[string]string{"spdx": "MIT"},
-		"org":      map[string]interface{}{"projectfile": map[string]interface{}{"ci": ciSubtree}},
+		"org":      map[string]any{"projectfile": map[string]any{"ci": ciSubtree}},
 	}
 	if len(includes) > 0 {
 		doc["includes"] = includes

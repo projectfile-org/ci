@@ -15,6 +15,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -1766,12 +1767,7 @@ func decodeTargets(raw []string) ([]string, error) {
 
 // RendersTarget reports whether target is in the opt-in org.projectfile.ci.targets list.
 func (st *Subtree) RendersTarget(target string) bool {
-	for _, t := range st.Targets {
-		if t == target {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(st.Targets, target)
 }
 
 // publishForges answers which forge slug each lowering runs on. A Forgejo lowering
@@ -2688,10 +2684,8 @@ func validateDefault(name, typ, def string, options []string) error {
 			return fmt.Errorf("dispatch.inputs.%s: number default %q is not numeric", name, def)
 		}
 	case InputChoice:
-		for _, o := range options {
-			if o == def {
-				return nil
-			}
+		if slices.Contains(options, def) {
+			return nil
 		}
 		return fmt.Errorf("dispatch.inputs.%s: choice default %q is not one of %v", name, def, options)
 	}
@@ -2709,10 +2703,8 @@ func (st *Subtree) resolveFollows() error {
 			return w, nil
 		}
 		n := st.Nodes[name]
-		for _, p := range path {
-			if p == name {
-				return nil, fmt.Errorf("node %q: when.follows forms a cycle (%s -> %s)", path[0], strings.Join(path, " -> "), name)
-			}
+		if slices.Contains(path, name) {
+			return nil, fmt.Errorf("node %q: when.follows forms a cycle (%s -> %s)", path[0], strings.Join(path, " -> "), name)
 		}
 		w := n.When
 		if t, ok := st.Nodes[n.Follows]; ok && n.Follows != "" {
@@ -3003,9 +2995,7 @@ func productCells(axes []Axis) []map[string]string {
 		for _, c := range cells {
 			for _, v := range a.Values {
 				cc := make(map[string]string)
-				for k, val := range c {
-					cc[k] = val
-				}
+				maps.Copy(cc, c)
 				cc[a.Key] = v
 				next = append(next, cc)
 			}

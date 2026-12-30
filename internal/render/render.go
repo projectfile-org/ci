@@ -551,12 +551,7 @@ func primaryBranches(b *ci.Build) []string {
 
 // hasEvent reports whether an event set carries one token.
 func hasEvent(events []string, want string) bool {
-	for _, e := range events {
-		if e == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(events, want)
 }
 
 // eventAnyBranch is the INTERNAL token the preview+primary pair collapses onto. It sits
@@ -2338,15 +2333,15 @@ func command(run, args string) string {
 // the image half and the pinned tag version round-trip correctly through the action.
 
 func runToolImage(image string) string {
-	if i := strings.IndexByte(image, ':'); i >= 0 {
-		return image[:i]
+	if before, _, ok := strings.Cut(image, ":"); ok {
+		return before
 	}
 	return image
 }
 
 func runToolVersion(image string) string {
-	if i := strings.IndexByte(image, ':'); i >= 0 {
-		return image[i+1:]
+	if _, after, ok := strings.Cut(image, ":"); ok {
+		return after
 	}
 	return imageTagExpr()
 }
@@ -2477,11 +2472,12 @@ func artifactStem(base string, m AxisMap) string {
 
 // cellStem is base suffixed with every axis of the cell, in axis order
 func cellStem(base string, m AxisMap) string {
-	s := base
+	var s strings.Builder
+	s.WriteString(base)
 	for _, a := range m {
-		s += "-${{ matrix." + a.Key + " }}"
+		s.WriteString("-${{ matrix." + a.Key + " }}")
 	}
-	return s
+	return s.String()
 }
 
 // archVarExpr binds a step to the M6E_ARCH axis when its JOB actually fans over it,
@@ -2540,15 +2536,16 @@ func archAxis(axes []ci.Axis) bool {
 // node no longer has — so the name is built from the PRODUCER's axes, in the producer's
 // own (key-sorted) order, which is what keeps the two ends from drifting.
 func archArtifactStem(base string, producer []ci.Axis, arch string) string {
-	s := base
+	var s strings.Builder
+	s.WriteString(base)
 	for _, a := range producer {
 		if a.Key == ci.ArchAxis {
-			s += "-" + arch
+			s.WriteString("-" + arch)
 			continue
 		}
-		s += "-${{ matrix." + a.Key + " }}"
+		s.WriteString("-${{ matrix." + a.Key + " }}")
 	}
-	return s + artifactScopeSuffix
+	return s.String() + artifactScopeSuffix
 }
 
 // artifactStems names every artifact ONE consumer job has to download from ONE
@@ -2582,22 +2579,23 @@ func artifactStems(base string, producer []ci.Axis, excludes []ci.Exclusion, con
 	var out, tokens []string
 	seen := make(map[string]bool)
 	for _, cell := range ci.Cells(producer, excludes) {
-		s := base
+		var s strings.Builder
+		s.WriteString(base)
 		var token []string
 		for _, a := range producer {
 			if kept[a.Key] {
-				s += "-${{ matrix." + a.Key + " }}"
+				s.WriteString("-${{ matrix." + a.Key + " }}")
 				continue
 			}
-			s += "-" + cell[a.Key]
+			s.WriteString("-" + cell[a.Key])
 			token = append(token, cell[a.Key])
 		}
-		s += artifactScopeSuffix
+		s.WriteString(artifactScopeSuffix)
 		// Cells differing ONLY in an axis the consumer kept collapse to one name —
 		// that cell resolves it through its own matrix binding.
-		if !seen[s] {
-			seen[s] = true
-			out = append(out, s)
+		if !seen[s.String()] {
+			seen[s.String()] = true
+			out = append(out, s.String())
 			tokens = append(tokens, strings.Join(token, "/"))
 		}
 	}
@@ -3267,22 +3265,12 @@ func dedupe(in []string) []string {
 // needs reports whether job j lists name among its needs (small slice; linear is
 // fine and keeps the fusion code allocation-free).
 func needs(j resolve.Job, name string) bool {
-	for _, n := range j.Needs {
-		if n == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(j.Needs, name)
 }
 
 // contains reports whether ss already holds s.
 func contains(ss []string, s string) bool {
-	for _, x := range ss {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(ss, s)
 }
 
 // reaches reports whether `from` depends — transitively, over the needs
@@ -5021,10 +5009,8 @@ const (
 // appendUnique keeps the destination axis a SET in declaration order: a job hosting
 // both publish planes must fan each destination once, not once per plane.
 func appendUnique(vals []string, v string) []string {
-	for _, have := range vals {
-		if have == v {
-			return vals
-		}
+	if slices.Contains(vals, v) {
+		return vals
 	}
 	return append(vals, v)
 }

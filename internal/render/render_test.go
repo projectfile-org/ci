@@ -506,7 +506,7 @@ func TestCellToCellFanInIsCoarse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, line := range strings.Split(string(out), "\n") {
+	for line := range strings.SplitSeq(string(out), "\n") {
 		if strings.Contains(line, "needs:") && strings.Contains(line, "matrix.") {
 			t.Errorf("a needs: line carries a per-cell matrix token — GHA cannot pair cells: %q", line)
 		}
@@ -1577,7 +1577,7 @@ func TestSinkComposedImageRefs(t *testing.T) {
 	if !strings.Contains(s, wantJobEnv) {
 		t.Errorf("sink-composed job-env value not hoist-expanded:\nwant %q\ngot:\n%s", wantJobEnv, s)
 	}
-	for _, line := range strings.Split(s, "\n") {
+	for line := range strings.SplitSeq(s, "\n") {
 		if strings.HasPrefix(strings.TrimSpace(line), "B19_UBUNTU_BASE_IMAGE:") && strings.Contains(line, "env.M6E_TAG") {
 			t.Errorf("bare env.M6E_TAG survived inside the env-block form:\n%s", line)
 		}
@@ -5419,7 +5419,7 @@ func TestJobIfNeverReadsTheMatrixContext(t *testing.T) {
 		}
 		// Job keys sit at 4 spaces, step keys at 8 — indentation is what separates the
 		// two `if:` scopes in the rendered file.
-		for _, line := range strings.Split(string(out), "\n") {
+		for line := range strings.SplitSeq(string(out), "\n") {
 			if strings.HasPrefix(line, "    if:") && strings.Contains(line, "matrix.") {
 				t.Errorf("%s: job-level if reads matrix: %s", key, line)
 			}
@@ -5441,7 +5441,7 @@ func TestJobIfNeverReadsTheMatrixContext(t *testing.T) {
 			if err != nil {
 				t.Fatalf("preview %s: %v", key, err)
 			}
-			for _, line := range strings.Split(string(out), "\n") {
+			for line := range strings.SplitSeq(string(out), "\n") {
 				if strings.HasPrefix(line, "    if:") && strings.Contains(line, "matrix.") {
 					t.Errorf("preview %s: job-level if reads matrix: %s", key, line)
 				}
