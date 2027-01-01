@@ -65,6 +65,7 @@ jobs:
     runs-on: ubuntu-26.04
     if: (github.event_name == 'workflow_dispatch') || (github.event_name == 'schedule')
     env:
+      GRYPE_DB_CACHE_DIR: /app/.cache/grype/db
       M6E_IMAGE_PUBLISHED: ghcr.io/projectfile-org/ci:dev
       CI_IGNORE_VULNERABILITIES: ${{ vars.CI_IGNORE_VULNERABILITIES }}
       REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
@@ -95,6 +96,7 @@ jobs:
           version: ${{ env.M6E_TAG }}
           run: auto-grype image
           env: |-
+            GRYPE_DB_CACHE_DIR=/app/.cache/grype/db
             M6E_IMAGE_PUBLISHED=ghcr.io/projectfile-org/ci:dev
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=N
@@ -208,6 +210,7 @@ jobs:
     needs: ["gpg-is-ready", "runner-is-ready", "signing-is-ready"]
     if: ${{ !cancelled() && (needs.gpg-is-ready.result == 'success' || (needs.gpg-is-ready.result == 'skipped' && !((startsWith(github.ref, 'refs/heads/')) || (startsWith(github.ref, 'refs/tags/'))))) && needs.runner-is-ready.result == 'success' && (needs.signing-is-ready.result == 'success' || (needs.signing-is-ready.result == 'skipped' && !((startsWith(github.ref, 'refs/heads/')) || (startsWith(github.ref, 'refs/tags/'))))) }}
     env:
+      GRYPE_DB_CACHE_DIR: /app/.cache/grype/db
       OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY: /app/.cache/osv
       CI_IGNORE_VULNERABILITIES: ${{ vars.CI_IGNORE_VULNERABILITIES }}
     steps:
@@ -236,6 +239,7 @@ jobs:
           version: ${{ env.M6E_TAG }}
           run: auto-grype
           env: |-
+            GRYPE_DB_CACHE_DIR=/app/.cache/grype/db
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=N
           mounts: ${{ runner.temp }}/ci-cache/grype:/app/.cache/grype:rw

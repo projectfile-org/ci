@@ -662,6 +662,7 @@ jobs:
         M6E_ARCH: ["amd64"]
     env:
       M6E_ARCH: ${{ matrix.M6E_ARCH }}
+      GRYPE_DB_CACHE_DIR: /app/.cache/grype/db
       M6E_IMAGE_ARCHIVE: image-${{ matrix.M6E_ARCH }}-${{ github.run_id }}.tar
       CI_IGNORE_VULNERABILITIES: ${{ vars.CI_IGNORE_VULNERABILITIES }}
     steps:
@@ -682,6 +683,7 @@ jobs:
           run: auto-grype image
           env: |-
             M6E_ARCH=${{ matrix.M6E_ARCH }}
+            GRYPE_DB_CACHE_DIR=/app/.cache/grype/db
             M6E_IMAGE_ARCHIVE=image-${{ matrix.M6E_ARCH }}-${{ github.run_id }}.tar
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=Y
@@ -971,6 +973,7 @@ jobs:
     needs: ["gpg-is-ready", "release-tag", "runner-is-ready", "signing-is-ready"]
     if: ${{ !cancelled() && (needs.gpg-is-ready.result == 'success' || (needs.gpg-is-ready.result == 'skipped' && !((startsWith(github.ref, 'refs/heads/')) || (needs.release-tag.outputs.tag != '')))) && needs.release-tag.result == 'success' && needs.runner-is-ready.result == 'success' && (needs.signing-is-ready.result == 'success' || (needs.signing-is-ready.result == 'skipped' && !((startsWith(github.ref, 'refs/heads/')) || (needs.release-tag.outputs.tag != '')))) && ((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)) }}
     env:
+      GRYPE_DB_CACHE_DIR: /app/.cache/grype/db
       OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY: /app/.cache/osv
       CI_IGNORE_VULNERABILITIES: ${{ vars.CI_IGNORE_VULNERABILITIES }}
     steps:
@@ -986,6 +989,7 @@ jobs:
           version: ${{ env.M6E_TAG }}
           run: auto-grype
           env: |-
+            GRYPE_DB_CACHE_DIR=/app/.cache/grype/db
             CI_IGNORE_VULNERABILITIES=${{ vars.CI_IGNORE_VULNERABILITIES }}
             M6E_SHARED_CACHE=Y
           mounts: /app/data/ci-cache/grype:/app/.cache/grype:rw
