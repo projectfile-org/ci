@@ -57,5 +57,5 @@ golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
 golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
 golang.org/x/sys v0.51.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
-kiota.ch/projectfile/core/v2 v2.23.2 h1:kXOZEuMDy8zUACNwLekxadVAYiyqWBkLdbZIwCkmyzU=
-kiota.ch/projectfile/core/v2 v2.23.2/go.mod h1:b7Uu5MTDWCZJk5GZnUX2gDahFS2CPwpEIusWj2Ulc9s=
+kiota.ch/projectfile/core/v2 v2.23.3 h1:0PXBgKPK+schMxjzWkiAEilJnGQIwSV31zTIIeTw0HA=
+kiota.ch/projectfile/core/v2 v2.23.3/go.mod h1:WHCJV4D8DeNQlBZZgVVRhCS+4yJ1L+HYm9iDKmZCWkQ=
